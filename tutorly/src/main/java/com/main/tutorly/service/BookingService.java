@@ -5,6 +5,7 @@ import com.main.tutorly.entity.Booking;
 import com.main.tutorly.entity.Subject;
 import com.main.tutorly.entity.TutorProfile;
 import com.main.tutorly.entity.User;
+import com.main.tutorly.exception.ResourceNotFoundException;
 import com.main.tutorly.repository.BookingRepository;
 import com.main.tutorly.repository.SubjectRepository;
 import com.main.tutorly.repository.TutorProfileRepository;
@@ -36,13 +37,13 @@ public class BookingService {
     @Transactional
     public Booking createBooking(Long studentId, BookingRequest request) {
         User student = userRepository.findById(studentId)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
         
         TutorProfile tutor = tutorProfileRepository.findById(request.getTutorId())
-                .orElseThrow(() -> new RuntimeException("Tutor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Tutor not found"));
         
         Subject subject = subjectRepository.findById(request.getSubjectId())
-                .orElseThrow(() -> new RuntimeException("Subject not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Subject not found"));
         
         BigDecimal totalPrice = tutor.getHourlyRate()
                 .multiply(BigDecimal.valueOf(request.getDurationMinutes()))
@@ -74,7 +75,7 @@ public class BookingService {
     @Transactional
     public Booking updateBookingStatus(Long bookingId, Booking.BookingStatus status) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
         
         booking.setStatus(status);
         
@@ -90,7 +91,7 @@ public class BookingService {
     @Transactional
     public Booking updatePaymentStatus(Long bookingId, Booking.PaymentStatus paymentStatus) {
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
         
         booking.setPaymentStatus(paymentStatus);
         
