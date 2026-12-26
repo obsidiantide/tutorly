@@ -5,6 +5,7 @@ import com.main.tutorly.entity.Booking;
 import com.main.tutorly.entity.Review;
 import com.main.tutorly.entity.TutorProfile;
 import com.main.tutorly.entity.User;
+import com.main.tutorly.exception.ResourceNotFoundException;
 import com.main.tutorly.repository.BookingRepository;
 import com.main.tutorly.repository.ReviewRepository;
 import com.main.tutorly.repository.TutorProfileRepository;
@@ -39,7 +40,7 @@ public class ReviewService {
         }
         
         Booking booking = bookingRepository.findById(request.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
         
         if (!booking.getStudent().getId().equals(studentId)) {
             throw new RuntimeException("You can only review your own bookings");
@@ -50,7 +51,7 @@ public class ReviewService {
         }
         
         User student = userRepository.findById(studentId)
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
         
         Review review = new Review();
         review.setBooking(booking);
@@ -68,7 +69,7 @@ public class ReviewService {
     
     private void updateTutorRating(Long tutorId) {
         TutorProfile tutor = tutorProfileRepository.findById(tutorId)
-                .orElseThrow(() -> new RuntimeException("Tutor not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Tutor not found"));
         
         List<Review> reviews = reviewRepository.findByTutorId(tutorId);
         
